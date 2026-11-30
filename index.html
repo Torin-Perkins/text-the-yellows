@@ -100,6 +100,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .msg{width:100%;min-height:0;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;resize:vertical;margin:4px 0 8px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .daysep{font:700 12px/1 var(--font-label);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:20px 2px 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.group{font:800 22px/1.1 var(--font-head);text-transform:uppercase;letter-spacing:.01em;margin:26px 0 0;padding:8px 12px;background:var(--band);color:#fff;border-radius:4px;display:flex;justify-content:space-between;align-items:center}
+.group b{font:700 14px/1 var(--font-label);letter-spacing:.08em;background:var(--red);border-radius:9px;padding:3px 9px}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
 
 /* Setup panels */
@@ -125,7 +127,7 @@ details.panel summary{cursor:pointer;font:800 18px/1.1 var(--font-head);text-tra
 <div class="wrap">
   <header class="head">
     <h1>Prospects</h1>
-    <p class="sub">Text the prospects who haven't booked yet, newest first, with the message ready to send.</p>
+    <p class="sub">Text the prospects who haven't booked yet — unresolved bookings first, then never booked, then no-shows — with the message ready to send.</p>
   </header>
 
   <div class="controls">
@@ -347,12 +349,16 @@ function bucket(p){
   return baseBucket(p);
 }
 const TABS = [
-  ['hot',    '🔥 Hot',    'Haven\'t booked a Fit Start and haven\'t been texted yet. Newest first.'],
+  ['hot',    '🔥 Hot',    'Haven\'t booked a Fit Start and haven\'t been texted yet. Booking unresolved first, then never booked, then no-shows — newest first in each.'],
   ['texted', '💬 Texted', 'You texted them — waiting on a reply.'],
   ['cold',   '🧊 Cold',   'Not interested.'],
   ['showed', '👟 Showed', 'Did their Fit Start but didn\'t buy — not the "book your fit start" text.'],
   ['done',   '✅ Booked/Bought', 'Already bought, rebooked, or has a Fit Start scheduled.']
 ];
+// Hot tab order: unresolved bookings first, then never booked, then no-shows, then anyone else.
+const PRIO = { 'booking outcome unresolved':0, 'never booked':1, 'no showed - never rebooked':2 };
+const PRIO_LABEL = ['❓ Booking unresolved', '🔥 Never booked', '👻 Booked but didn\'t show', 'Everyone else'];
+const prio = p => PRIO[lc(p.outcome)] ?? 3;
 const OUTCOME_TAG = {
   'never booked':['Never booked','hot'], 'no showed - never rebooked':['No-show, never rebooked','warn'],
   'booking outcome unresolved':['Booking unresolved','warn'], "showed and didn't buy":["Showed, didn't buy",''],
@@ -569,9 +575,11 @@ function render(){
   const rows = allRows();
   const by = { hot:[], texted:[], cold:[], showed:[], done:[] };
   rows.forEach(p => by[bucket(p)].push(p));
+  const byDate = (a, b) => b.added.localeCompare(a.added) || a.order - b.order;
   const sorter = prefs.tab === 'texted'
     ? (a, b) => (stOf(a)?.t || '').localeCompare(stOf(b)?.t || '') // oldest texted first = follow up first
-    : (a, b) => b.added.localeCompare(a.added) || a.order - b.order;
+    : prefs.tab === 'hot' ? (a, b) => prio(a) - prio(b) || byDate(a, b)
+    : byDate;
 
   $('#tabs').innerHTML = TABS.map(([k, label]) => `<button data-t="${k}" class="${prefs.tab===k?'on':''}">${label} <span class="n">${by[k].length}</span></button>`).join('');
 
@@ -580,8 +588,13 @@ function render(){
   const desc = TABS.find(t => t[0] === prefs.tab)[2];
   let html = `<p class="hint" style="margin:4px 2px 0">${esc(desc)}</p>`;
   if (!list.length) html += `<div class="empty">${q ? 'No matches.' : prefs.tab === 'hot' ? 'Everyone hot has been texted.' : 'Nobody here yet.'}</div>`;
-  let last = null;
+  let last = null, lastGroup = null;
   for (const p of list) {
+    if (prefs.tab === 'hot' && prio(p) !== lastGroup) {
+      lastGroup = prio(p); last = null;
+      const n = list.filter(x => prio(x) === lastGroup).length;
+      html += `<div class="group"><span>${esc(PRIO_LABEL[lastGroup])}</span> <b>${n}</b></div>`;
+    }
     if (prefs.tab !== 'texted' && p.added !== last) { html += `<div class="daysep">Added ${esc(fmtDate(p.added))}</div>`; last = p.added; }
     html += card(p, bucket(p));
   }
