@@ -127,7 +127,7 @@ details.panel summary{cursor:pointer;font:800 18px/1.1 var(--font-head);text-tra
 <div class="wrap">
   <header class="head">
     <h1>Prospects</h1>
-    <p class="sub">Text the prospects who haven't booked yet — unresolved bookings first, then never booked, then no-shows — with the message ready to send.</p>
+    <p class="sub">Text the prospects who haven't booked yet — never booked first, then unresolved bookings, then no-shows — with the message ready to send.</p>
   </header>
 
   <div class="controls">
@@ -349,15 +349,15 @@ function bucket(p){
   return baseBucket(p);
 }
 const TABS = [
-  ['hot',    '🔥 Hot',    'Haven\'t booked a Fit Start and haven\'t been texted yet. Booking unresolved first, then never booked, then no-shows — newest first in each.'],
+  ['hot',    '🔥 Hot',    'Haven\'t booked a Fit Start and haven\'t been texted yet. Never booked first, then booking unresolved, then no-shows — newest first in each.'],
   ['texted', '💬 Texted', 'You texted them — waiting on a reply.'],
   ['cold',   '🧊 Cold',   'Not interested.'],
   ['showed', '👟 Showed', 'Did their Fit Start but didn\'t buy — not the "book your fit start" text.'],
   ['done',   '✅ Booked/Bought', 'Already bought, rebooked, or has a Fit Start scheduled.']
 ];
-// Hot tab order: unresolved bookings first, then never booked, then no-shows, then anyone else.
-const PRIO = { 'booking outcome unresolved':0, 'never booked':1, 'no showed - never rebooked':2 };
-const PRIO_LABEL = ['❓ Booking unresolved', '🔥 Never booked', '👻 Booked but didn\'t show', 'Everyone else'];
+// Hot tab order: never booked first, then unresolved bookings, then no-shows, then anyone else.
+const PRIO = { 'never booked':0, 'booking outcome unresolved':1, 'no showed - never rebooked':2 };
+const PRIO_LABEL = ['🔥 Never booked', '❓ Booking unresolved', '👻 Booked but didn\'t show', 'Everyone else'];
 const prio = p => PRIO[lc(p.outcome)] ?? 3;
 const OUTCOME_TAG = {
   'never booked':['Never booked','hot'], 'no showed - never rebooked':['No-show, never rebooked','warn'],
