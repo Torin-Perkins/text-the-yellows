@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prospect Texter</title>
+<meta name="robots" content="noindex">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f6f5f2; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e1dc;
+  --hot:#e4572e; --hot-bg:#fdece6; --cold:#2f6fdb; --cold-bg:#e8f0fd;
+  --ok:#1f9d55; --ok-bg:#e5f6ec; --warn:#b7791f; --warn-bg:#fdf3e1;
+  --accent:#ffcc00; --btn:#1d1d1f; --btn-ink:#fff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121214; --card:#1c1c1f; --ink:#f2f2f3; --muted:#9a9aa1; --line:#2c2c31;
+    --hot:#ff7a52; --hot-bg:#3a1f17; --cold:#6aa1ff; --cold-bg:#16243b;
+    --ok:#4cd189; --ok-bg:#15301f; --warn:#f0b54a; --warn-bg:#33270f;
+    --btn:#f2f2f3; --btn-ink:#121214;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px 0}
+h1{font-size:20px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+h1 .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);display:inline-block}
+.wrap{max-width:760px;margin:0 auto}
+main{padding:12px 16px 80px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=search],select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+textarea{width:100%;min-height:110px;resize:vertical}
+label.small{font-size:12px;color:var(--muted);display:block;margin:10px 0 4px}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 13px;cursor:pointer;background:var(--btn);color:var(--btn-ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.hot{background:var(--hot);color:#fff}
+button.cold{background:var(--cold-bg);color:var(--cold)}
+button.ok{background:var(--ok-bg);color:var(--ok)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border-radius:0;background:transparent;color:var(--muted);padding:8px 12px}
+.seg button.on{background:var(--btn);color:var(--btn-ink)}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.tabs button{background:transparent;color:var(--muted);border-radius:10px 10px 0 0;padding:9px 12px;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tabs .n{font-weight:500;font-size:12px;background:var(--line);color:var(--ink);border-radius:20px;padding:1px 7px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
+.card.hotc{border-left:4px solid var(--hot)}
+.card.coldc{border-left:4px solid var(--cold);opacity:.85}
+.card.textedc{border-left:4px solid var(--ok)}
+.name{font-weight:700;font-size:16px}
+.meta{color:var(--muted);font-size:13px;margin-top:2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tag{font-size:12px;border-radius:20px;padding:2px 9px;background:var(--line)}
+.tag.hot{background:var(--hot-bg);color:var(--hot)}
+.tag.cold{background:var(--cold-bg);color:var(--cold)}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.daysep{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 0}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;background:var(--card)}
+.drop.over{border-color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btn-ink);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:20;max-width:calc(100% - 32px)}
+.toast button{background:transparent;color:var(--accent);padding:0}
+details.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0}
+details.panel summary{cursor:pointer;font-weight:600}
+.hint{font-size:12px;color:var(--muted)}
+.clubs .tag{display:inline-flex;gap:6px;align-items:center}
+.clubs .tag button{background:transparent;color:var(--muted);padding:0;font-weight:400}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1><span class="dot"></span>Prospect Texter</h1>
+    <div class="row">
+      <input id="me" type="text" placeholder="Your first name" style="flex:1 1 130px" autocomplete="given-name">
+      <div class="seg" id="via" role="group" aria-label="Send from">
+        <button data-v="phone">📱 My phone</button>
+        <button data-v="gv">☎️ Google Voice</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input id="q" type="search" placeholder="Search name or phone" style="flex:1 1 160px">
+      <select id="club" class="hidden" aria-label="Club"></select>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="list"></div>
+
+  <details class="panel" id="uploadPanel">
+    <summary>📄 Load a prospect spreadsheet</summary>
+    <div class="drop" id="drop" style="margin-top:10px">
+      <p style="margin:0 0 10px">Drop the tracker <b>.xlsx</b> here, or</p>
+      <label class="btn" for="file">Choose file</label>
+      <input id="file" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+      <p class="hint" style="margin:10px 0 0">Same format as the club Prospect Tracker (Prospect, Phone, Original outcome, Added date…). Every tab is read.
+      The file stays on this device — nothing is uploaded anywhere.</p>
+    </div>
+    <div class="clubs" id="clubs" style="margin-top:10px"></div>
+  </details>
+
+  <details class="panel" id="syncPanel">
+    <summary>🔗 Google Sheet sync <span id="syncBadge" class="tag" style="margin-left:6px">Off</span></summary>
+    <p class="hint">When this is on, the list comes from the team's Google Sheet, and every Text / Not interested / Booked tap updates that person's row — on any phone.</p>
+    <label class="small">Web app URL (from Apps Script → Deploy)</label>
+    <input id="syncUrl" type="text" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%" autocomplete="off" spellcheck="false">
+    <label class="small">Passcode</label>
+    <input id="syncPass" type="text" placeholder="The PASSCODE in the script" style="width:100%" autocomplete="off" spellcheck="false">
+    <div class="row" style="margin-top:10px">
+      <button id="syncOn">Connect</button>
+      <button class="ghost" id="syncRefresh">↻ Refresh</button>
+      <button class="ghost" id="syncOff">Disconnect</button>
+    </div>
+    <p class="hint" id="syncMsg"></p>
+  </details>
+
+  <details class="panel">
+    <summary>✏️ Text templates</summary>
+    <label class="small">Text #1 — first outreach</label>
+    <textarea id="t1"></textarea>
+    <label class="small">Text #2 — if they ask "is this automated?"</label>
+    <textarea id="t2"></textarea>
+    <p class="hint">Fill-ins: <b>{first}</b> = their first name, <b>{me}</b> = your name, <b>{club}</b> = club name.</p>
+    <div class="row">
+      <label class="small" style="margin:0">Club name in texts:</label>
+      <input id="clubName" type="text" placeholder="East Vancouver" style="flex:1">
+    </div>
+    <div class="row" style="margin-top:10px"><button class="ghost" id="resetT">Reset templates</button></div>
+  </details>
+
+  <details class="panel">
+    <summary>⬇️ Export / reset</summary>
+    <p class="hint">Download a CSV with everyone's status and when you texted them — handy to send back to your manager.</p>
+    <div class="row">
+      <button id="export">Download CSV</button>
+      <button class="ghost" id="clearState">Clear my texted / cold marks</button>
+    </div>
+  </details>
+</main>
+
+<div class="toast hidden" id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
+
+<script>
+(() => {
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ alert('Could not save on this device (storage full or blocked).'); } }
+};
+const K = { data:'pt.data.v1', state:'pt.state.v1', prefs:'pt.prefs.v1', sheet:'pt.sheet.v1' };
+
+const DEFAULT_T1 = "Hi {first}, this is {me} at WOW. Our {club} team has been trying to reach you. We need to book your fit start before it expires. I wanted to reach out personally to make sure you don't miss out.\n\nI'm happy to accommodate your schedule if the team's availability didn't work for you. What fitness goals can we help you with and what time of day is best for you to meet?";
+const DEFAULT_T2 = "And no, our follow-ups are not automated messages - we reach out personally to all our members!  I'm happy to accommodate your schedule if my team's availability didn't work for you. What fitness goals can we help you with and what time of day is best for you to meet?";
+
+let data  = LS.get(K.data, { clubs:{} });          // { clubs: { [club]: { loadedAt, file, rows:[...] } } }
+let state = LS.get(K.state, {});                   // { [key]: { s:'texted'|'cold'|'booked'|'hot', at, n } }
+let prefs = Object.assign({ me:'', via:'phone', tab:'hot', club:'', t1:DEFAULT_T1, t2:DEFAULT_T2, clubNames:{}, syncUrl:'', syncPass:'' }, LS.get(K.prefs, {}));
+const syncOn = () => !!(prefs.syncUrl && prefs.syncPass);
+let sheet = syncOn() ? LS.get(K.sheet, null) : null; // rows from the Google Sheet (cached for offline start)
+let syncState = sheet ? 'cached' : '';
+const savePrefs = () => LS.set(K.prefs, prefs);
+const saveState = () => LS.set(K.state, state);
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+/* ---------- spreadsheet parsing ---------- */
+const norm = s => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const COLS = {
+  followup:['followupstatus','status'], name:['prospect','name','fullname'], phone:['phone','mobile','cell','phonenumber'],
+  outcome:['originaloutcome','outcome'], added:['addeddate','added','dateadded','date'], rep:['assignedrep','rep'],
+  history:['fitstarthistory'], lastFollow:['lastfollowup'], notes:['notes'], email:['email'], crm:['crmstage','stage'],
+  nextFit:['nextscheduledfitstart'], leadId:['clubreadyleadid','leadid','id']
+};
+function cleanPhone(p){
+  let d = String(p ?? '').replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '1') d = d.slice(1);
+  return d.length === 10 ? d : '';
+}
+function toISO(v){
+  if (v == null || v === '') return '';
+  if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0,10);
+  if (typeof v === 'number') { const d = XLSX.SSF.parse_date_code(v); if (d) return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`; }
+  const s = String(v).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+  const t = new Date(s); return isNaN(t) ? s : t.toISOString().slice(0,10);
+}
+function parseWorkbook(wb, fileName){
+  let club = '';
+  const rows = [];
+  wb.SheetNames.forEach((sn, si) => {
+    const grid = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header:1, raw:true, defval:null });
+    // Title like "VANCOUVER EAST | September 2026"
+    const title = String((grid[0] || [])[0] ?? '');
+    if (!club && title.includes('|')) club = title.split('|')[0].trim();
+    const h = grid.findIndex(r => r && r.some(c => norm(c) === 'prospect' || norm(c) === 'name') && r.some(c => norm(c) === 'phone'));
+    if (h < 0) return;
+    const head = grid[h].map(norm);
+    const idx = {};
+    for (const [k, alts] of Object.entries(COLS)) idx[k] = head.findIndex(c => alts.includes(c));
+    for (let r = h + 1; r < grid.length; r++) {
+      const row = grid[r]; if (!row) continue;
+      const g = k => idx[k] >= 0 ? row[idx[k]] : null;
+      const name = String(g('name') ?? '').trim();
+      if (!name) continue;
+      const phone = cleanPhone(g('phone'));
+      const leadId = String(g('leadId') ?? '').trim();
+      rows.push({
+        key: leadId ? 'id:' + leadId : 'n:' + name.toLowerCase() + '|' + phone,
+        name, first: name.split(/\s+/)[0].replace(/^./, c => c.toUpperCase()),
+        phone, email: String(g('email') ?? '').trim(),
+        followup: String(g('followup') ?? '').trim(), outcome: String(g('outcome') ?? '').trim(),
+        crm: String(g('crm') ?? '').trim(), added: toISO(g('added')), rep: String(g('rep') ?? '').trim(),
+        history: String(g('history') ?? '').trim(), nextFit: String(g('nextFit') ?? '').trim(),
+        notes: String(g('notes') ?? '').trim(), sheet: sn, leadId, order: si * 10000 + r
+      });
+    }
+  });
+  if (!club) club = fileName.replace(/\.(xlsx|xls|csv)$/i, '').replace(/[_-]+/g, ' ').replace(/prospect tracker/i, '').trim() || 'My club';
+  return { club, rows };
+}
+async function loadFile(file){
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type:'array', cellDates:true });
+    const { club, rows } = parseWorkbook(wb, file.name);
+    if (!rows.length) { alert("Couldn't find any prospects in that file. It needs a header row with at least \"Prospect\" and \"Phone\" columns."); return; }
+    if (syncOn()) {
+      const LABEL = { hot:'Hot', cold:'Cold', done:'Booked/Bought', showed:'Showed' };
+      toast(`Adding ${titleCase(club)} to the Google Sheet…`);
+      const res = await api({ action:'import', rows: rows.map(p => ({
+        status: LABEL[baseBucket(p)], name:p.name, phone:p.phone, added:p.added, outcome:p.outcome, crm:p.crm,
+        rep: lc(p.rep) === 'unassigned' ? '' : p.rep, history:p.history, email:p.email, leadId:p.leadId,
+        tab:p.sheet, club, notes:p.notes })) });
+      $('#uploadPanel').open = false;
+      await refresh();
+      toast(`Added ${res.added} new to the sheet` + (res.skipped ? ` (${res.skipped} already there)` : ''));
+      return;
+    }
+    data.clubs[club] = { loadedAt: new Date().toISOString(), file: file.name, rows };
+    LS.set(K.data, data);
+    prefs.club = club; prefs.tab = 'hot'; savePrefs();
+    $('#uploadPanel').open = false;
+    render();
+    toast(`Loaded ${rows.length} prospects for ${titleCase(club)}`);
+  } catch (e) { console.error(e); alert('Could not read that file: ' + e.message); }
+}
+
+/* ---------- bucketing ---------- */
+const lc = s => s.toLowerCase();
+function baseBucket(p){
+  if (lc(p.followup) === 'not interested' || lc(p.crm) === 'not interested') return 'cold';
+  if (lc(p.outcome) === 'showed and bought' || lc(p.crm) === 'converted' || ['purchased','rebooked','showed'].includes(lc(p.followup)) || p.nextFit) return 'done';
+  if (lc(p.outcome).startsWith('showed')) return 'showed';
+  return 'hot';
+}
+const SHEET_BUCKET = { 'hot':'hot', 'texted':'texted', 'replied':'texted', 'booked/bought':'done', 'cold':'cold', 'showed':'showed' };
+// Texting info for a person: from the Google Sheet when synced, otherwise from this device.
+function stOf(p){
+  if (p.fromSheet) return { s: lc(p.status), t: p.lastTexted, n: p.times, by: p.textedBy };
+  return state[p.key];
+}
+function bucket(p){
+  if (p.fromSheet) return SHEET_BUCKET[lc(p.status)] || 'hot';
+  const st = state[p.key];
+  if (st) {
+    if (st.s === 'cold') return 'cold';
+    if (st.s === 'booked') return 'done';
+    if (st.s === 'texted' || st.s === 'replied') return 'texted';
+    if (st.s === 'hot') return 'hot';
+  }
+  return baseBucket(p);
+}
+const TABS = [
+  ['hot',    '🔥 Hot',    'Haven\'t booked a Fit Start and haven\'t been texted yet. Newest first.'],
+  ['texted', '💬 Texted', 'You texted them — waiting on a reply.'],
+  ['cold',   '🧊 Cold',   'Not interested.'],
+  ['showed', '👟 Showed', 'Did their Fit Start but didn\'t buy — not the "book your fit start" text.'],
+  ['done',   '✅ Booked/Bought', 'Already bought, rebooked, or has a Fit Start scheduled.']
+];
+const OUTCOME_TAG = {
+  'never booked':['Never booked','hot'], 'no showed - never rebooked':['No-show, never rebooked','warn'],
+  'booking outcome unresolved':['Booking unresolved','warn'], "showed and didn't buy":["Showed, didn't buy",''],
+  'showed and bought':['Bought','ok']
+};
+
+/* ---------- texting ---------- */
+const titleCase = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+function clubText(club){
+  if (prefs.clubNames[club]) return prefs.clubNames[club];
+  const parts = titleCase(club).split(' ');
+  // "Vancouver East" -> "East Vancouver"
+  if (parts.length === 2 && /^(East|West|North|South)$/.test(parts[1])) return parts[1] + ' ' + parts[0];
+  return titleCase(club);
+}
+function fill(t, p){
+  return t.replace(/\{first\}/g, p.first).replace(/\{me\}/g, prefs.me.trim() || 'David').replace(/\{club\}/g, clubText(p.club));
+}
+async function copy(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand('copy'); }catch(_){} ta.remove(); return ok;
+  }
+}
+function needName(){
+  if (prefs.me.trim()) return false;
+  $('#me').focus(); toast('Type your name first so the text is from you'); return true;
+}
+async function sendText(p){
+  if (needName()) return;
+  const msg = fill(prefs.t1, p);
+  const prev = state[p.key] ? { ...state[p.key] } : null;
+  if (prefs.via === 'gv') {
+    await copy(msg);
+    window.open('https://voice.google.com/u/0/messages?itemId=t.%2B1' + p.phone, '_blank');
+    mark(p, 'texted', prev, `Text copied — paste it in Google Voice to ${p.first}`);
+  } else {
+    const url = 'sms:+1' + p.phone + (isIOS ? '&' : '?') + 'body=' + encodeURIComponent(msg);
+    mark(p, 'texted', prev, `Texted ${p.first} → moved to Texted`);
+    location.href = url;
+  }
+}
+/* ---------- Google Sheet sync ---------- */
+async function api(body){
+  const r = await fetch(prefs.syncUrl.trim(), { method:'POST', body: JSON.stringify({ ...body, passcode: prefs.syncPass.trim() }) });
+  if (!r.ok) throw new Error('Sheet sync failed (' + r.status + ')');
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Sheet sync failed');
+  return j;
+}
+function fromSheetRow(r){
+  return { ...r, fromSheet:true, first: r.name.split(/\s+/)[0].replace(/^./, c => c.toUpperCase()), order: r.row, nextFit:'' };
+}
+let refreshing = null;
+async function refresh(quiet){
+  if (!syncOn()) return;
+  if (refreshing) return refreshing;
+  syncState = 'loading'; renderSync();
+  refreshing = (async () => {
+    try {
+      const j = await api({ action:'list' });
+      sheet = j.rows; LS.set(K.sheet, sheet); syncState = 'ok';
+    } catch (e) {
+      syncState = 'error:' + e.message;
+      if (!quiet) toast(e.message);
+    } finally { refreshing = null; render(); }
+  })();
+  return refreshing;
+}
+const SHEET_LABEL = { texted:'Texted', replied:'Replied', cold:'Cold', booked:'Booked/Bought', hot:'Hot' };
+async function markSheet(p, s, msg){
+  const row = sheet.find(r => r.key === p.key);
+  if (!row) return;
+  const prev = { status: row.status, textedBy: row.textedBy, lastTexted: row.lastTexted, times: row.times };
+  const next = { status: SHEET_LABEL[s] };
+  if (s === 'texted') Object.assign(next, { textedBy: prefs.me.trim(), lastTexted: new Date().toISOString(), times: (row.times || 0) + 1 });
+  const apply = v => { Object.assign(row, v); LS.set(K.sheet, sheet); render(); };
+  const send = async v => {
+    try { await api({ action:'update', key: p.key, ...v }); }
+    catch (e) { apply(prev); toast("Didn't save to the sheet: " + e.message); throw e; }
+  };
+  apply(next);
+  toast(msg, () => { apply(prev); send(prev).catch(() => {}); });
+  send(next).catch(() => {});
+}
+function renderSync(){
+  const b = $('#syncBadge'), m = $('#syncMsg');
+  $('#syncUrl').value = prefs.syncUrl; $('#syncPass').value = prefs.syncPass;
+  if (!syncOn()) { b.textContent = 'Off'; b.className = 'tag'; m.textContent = 'Not connected — marks are saved on this device only.'; return; }
+  if (syncState === 'loading') { b.textContent = 'Syncing…'; b.className = 'tag warn'; m.textContent = 'Loading from the sheet…'; }
+  else if (syncState.startsWith('error:')) { b.textContent = 'Error'; b.className = 'tag hot'; m.textContent = syncState.slice(6) + ' — check the URL and passcode, then tap Connect.'; }
+  else { b.textContent = 'On'; b.className = 'tag ok'; m.textContent = `Connected · ${sheet ? sheet.length : 0} prospects in the sheet.`; }
+}
+
+function mark(p, s, prev, msg){
+  if (p.fromSheet) return markSheet(p, s === 'replied' ? 'replied' : s, msg);
+  prev = prev === undefined ? (state[p.key] ? { ...state[p.key] } : null) : prev;
+  const n = (state[p.key]?.n || 0) + (s === 'texted' ? 1 : 0);
+  const now = new Date().toISOString();
+  state[p.key] = { s, at: now, n, t: s === 'texted' ? now : state[p.key]?.t };
+  saveState(); render();
+  toast(msg, () => { if (prev) state[p.key] = prev; else delete state[p.key]; saveState(); render(); });
+}
+
+/* ---------- UI ---------- */
+let toastTimer;
+function toast(msg, undo){
+  $('#toastMsg').textContent = msg;
+  $('#toastUndo').classList.toggle('hidden', !undo);
+  $('#toastUndo').onclick = () => { undo(); $('#toast').classList.add('hidden'); };
+  $('#toast').classList.remove('hidden');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.add('hidden'), 5000);
+}
+function clubList(){
+  if (syncOn()) return [...new Set((sheet || []).map(r => r.club || 'My club'))];
+  return Object.keys(data.clubs);
+}
+function allRows(){
+  if (syncOn()) return (sheet || []).map(r => ({ ...fromSheetRow(r), club: r.club || 'My club' }))
+    .filter(p => !prefs.club || prefs.club === '*' || prefs.club === p.club);
+  const out = [];
+  for (const [club, c] of Object.entries(data.clubs)) {
+    if (prefs.club && prefs.club !== '*' && prefs.club !== club) continue;
+    c.rows.forEach(r => out.push({ ...r, club }));
+  }
+  return out;
+}
+function fmtDate(iso){
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || 'No date';
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+}
+function ago(iso){
+  const m = (Date.now() - new Date(iso)) / 60000;
+  if (m < 60) return Math.max(1, Math.round(m)) + 'm ago';
+  if (m < 1440) return Math.round(m/60) + 'h ago';
+  return Math.round(m/1440) + 'd ago';
+}
+function card(p, b){
+  const st = stOf(p);
+  const ot = OUTCOME_TAG[lc(p.outcome)];
+  const tags = [];
+  if (ot) tags.push(`<span class="tag ${ot[1]}">${esc(ot[0])}</span>`);
+  if (p.crm && lc(p.crm) !== 'not interested') tags.push(`<span class="tag">CRM: ${esc(p.crm)}</span>`);
+  if (b === 'cold') tags.push('<span class="tag cold">Not interested</span>');
+  if (st?.s === 'replied') tags.push('<span class="tag ok">💬 Replied</span>');
+  if (st?.t && (st.s === 'texted' || st.s === 'replied')) tags.push(`<span class="tag ok">Texted ${ago(st.t)}${st.n > 1 ? ' · ' + st.n + 'x' : ''}${st.by ? ' by ' + esc(st.by) : ''}</span>`);
+  if (p.rep && lc(p.rep) !== 'unassigned') tags.push(`<span class="tag">Rep: ${esc(titleCase(p.rep))}</span>`);
+  const noPhone = !p.phone;
+  const phoneTxt = noPhone ? 'No phone on file' : `(${p.phone.slice(0,3)}) ${p.phone.slice(3,6)}-${p.phone.slice(6)}`;
+  const btn = [];
+  if (b === 'hot' || b === 'showed') btn.push(`<button class="hot" data-a="text" ${noPhone?'disabled':''}>💬 Text ${esc(p.first)}</button>`);
+  if (b === 'texted') btn.push(`<button class="ghost" data-a="text" ${noPhone?'disabled':''}>💬 Text again</button>`, `<button class="ghost" data-a="t2">📋 Copy "not automated" reply</button>`);
+  if (b === 'texted' && st?.s !== 'replied') btn.push(`<button class="ghost" data-a="replied">↩︎ They replied</button>`);
+  if (b === 'cold') btn.push(`<button class="ghost" data-a="hot">🔥 Move back to Hot</button>`);
+  if (b !== 'cold') btn.push(`<button class="cold" data-a="cold">🧊 Not interested</button>`);
+  if (b !== 'done') btn.push(`<button class="ok" data-a="booked">✅ Booked</button>`);
+  if (b === 'done' && st && !p.fromSheet) btn.push(`<button class="ghost" data-a="reset">↩︎ Undo</button>`);
+  if (noPhone && p.email) btn.push(`<a class="btn ghost" style="background:transparent;color:var(--ink);border:1px solid var(--line)" href="mailto:${esc(p.email)}">✉️ Email</a>`);
+  return `<div class="card ${b==='hot'?'hotc':b==='cold'?'coldc':b==='texted'?'textedc':''}" data-k="${esc(p.key)}">
+    <div class="name">${esc(p.name)}</div>
+    <div class="meta">${esc(phoneTxt)}${p.history ? ' · Fit Start: ' + esc(p.history) : ''}</div>
+    <div class="tags">${tags.join('')}</div>
+    ${p.notes ? `<div class="meta">📝 ${esc(p.notes)}</div>` : ''}
+    <div class="actions">${btn.join('')}</div>
+  </div>`;
+}
+function render(){
+  // header prefs
+  $('#me').value = prefs.me;
+  document.querySelectorAll('#via button').forEach(b => b.classList.toggle('on', b.dataset.v === prefs.via));
+  $('#t1').value = prefs.t1; $('#t2').value = prefs.t2;
+
+  renderSync();
+  const clubs = clubList();
+  if (prefs.club && prefs.club !== '*' && !clubs.includes(prefs.club)) prefs.club = clubs[0] || '';
+  const sel = $('#club');
+  sel.classList.toggle('hidden', clubs.length < 2);
+  sel.innerHTML = (clubs.length > 1 ? '<option value="*">All clubs</option>' : '') + clubs.map(c => `<option value="${esc(c)}">${esc(titleCase(c))}</option>`).join('');
+  sel.value = prefs.club || (clubs.length > 1 ? '*' : clubs[0] || '');
+  const curClub = sel.value && sel.value !== '*' ? sel.value : clubs[0];
+  $('#clubName').value = curClub ? clubText(curClub) : '';
+  $('#clubName').disabled = !curClub;
+
+  $('#clubs').innerHTML = syncOn() ? '<div class="hint">Synced with the Google Sheet — new prospects from a file get added to the sheet. People already in the sheet are left alone.</div>' : clubs.length ? '<div class="hint" style="margin-bottom:6px">Loaded on this device (loading the same club again replaces it; your texted/cold marks are kept):</div>' +
+    clubs.map(c => `<span class="tag">${esc(titleCase(c))} · ${data.clubs[c].rows.length} · ${new Date(data.clubs[c].loadedAt).toLocaleDateString()} <button data-rm="${esc(c)}" aria-label="Remove">✕</button></span>`).join(' ') : '';
+
+  if (!clubs.length && syncOn()) {
+    $('#tabs').innerHTML = '';
+    $('#list').innerHTML = `<div class="empty"><div style="font-size:40px">🔗</div><p>${syncState === 'loading' ? 'Loading from the Google Sheet…' : 'Nothing loaded from the Google Sheet yet.'}</p></div>`;
+    return;
+  }
+  if (!clubs.length) {
+    $('#tabs').innerHTML = '';
+    $('#uploadPanel').open = true;
+    $('#list').innerHTML = `<div class="empty"><div style="font-size:40px">📄</div><p><b>Load your club's Prospect Tracker to get started.</b></p><p>Open “Load a prospect spreadsheet” below.</p></div>`;
+    return;
+  }
+
+  const q = $('#q').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const rows = allRows();
+  const by = { hot:[], texted:[], cold:[], showed:[], done:[] };
+  rows.forEach(p => by[bucket(p)].push(p));
+  const sorter = prefs.tab === 'texted'
+    ? (a, b) => (stOf(a)?.t || '').localeCompare(stOf(b)?.t || '') // oldest texted first = follow up first
+    : (a, b) => b.added.localeCompare(a.added) || a.order - b.order;
+
+  $('#tabs').innerHTML = TABS.map(([k, label]) => `<button data-t="${k}" class="${prefs.tab===k?'on':''}">${label} <span class="n">${by[k].length}</span></button>`).join('');
+
+  let list = by[prefs.tab].slice().sort(sorter);
+  if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || (qd.length >= 3 && p.phone.includes(qd)));
+  const desc = TABS.find(t => t[0] === prefs.tab)[2];
+  let html = `<p class="hint" style="margin:4px 2px 0">${esc(desc)}</p>`;
+  if (!list.length) html += `<div class="empty">${q ? 'No matches.' : prefs.tab === 'hot' ? '🎉 Everyone hot has been texted.' : 'Nobody here yet.'}</div>`;
+  let last = null;
+  for (const p of list) {
+    if (prefs.tab !== 'texted' && p.added !== last) { html += `<div class="daysep">Added ${esc(fmtDate(p.added))}</div>`; last = p.added; }
+    html += card(p, bucket(p));
+  }
+  $('#list').innerHTML = html;
+  window.__rows = Object.fromEntries(list.map(p => [p.key, p]));
+}
+
+/* ---------- events ---------- */
+$('#me').addEventListener('input', e => { prefs.me = e.target.value; savePrefs(); });
+$('#via').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prefs.via = b.dataset.v; savePrefs(); render();
+  if (prefs.via === 'gv') toast('Google Voice: tapping Text copies the message and opens your GV chat — just paste & send'); });
+$('#q').addEventListener('input', render);
+$('#club').addEventListener('change', e => { prefs.club = e.target.value; savePrefs(); render(); });
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prefs.tab = b.dataset.t; savePrefs(); render(); window.scrollTo(0,0); });
+$('#list').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const p = window.__rows[b.closest('.card').dataset.k]; if (!p) return;
+  const a = b.dataset.a;
+  if (a === 'text') sendText(p);
+  else if (a === 't2') { if (needName()) return; await copy(fill(prefs.t2, p)); toast('Reply copied — paste it in your chat'); }
+  else if (a === 'cold') mark(p, 'cold', undefined, `${p.first} → Cold`);
+  else if (a === 'hot') mark(p, 'hot', undefined, `${p.first} → Hot`);
+  else if (a === 'replied') mark(p, 'replied', undefined, `${p.first} replied 🙌`);
+  else if (a === 'booked') mark(p, 'booked', undefined, `${p.first} marked booked 🎉`);
+  else if (a === 'reset') { const prev = state[p.key]; delete state[p.key]; saveState(); render(); toast('Reset', () => { state[p.key] = prev; saveState(); render(); }); }
+});
+$('#t1').addEventListener('input', e => { prefs.t1 = e.target.value; savePrefs(); });
+$('#t2').addEventListener('input', e => { prefs.t2 = e.target.value; savePrefs(); });
+$('#clubName').addEventListener('input', e => { const c = $('#club').value !== '*' && $('#club').value ? $('#club').value : clubList()[0]; if (!c) return; prefs.clubNames[c] = e.target.value; savePrefs(); });
+$('#resetT').addEventListener('click', () => { prefs.t1 = DEFAULT_T1; prefs.t2 = DEFAULT_T2; prefs.clubNames = {}; savePrefs(); render(); });
+$('#clubs').addEventListener('click', e => { const b = e.target.closest('button[data-rm]'); if (!b) return;
+  if (!confirm(`Remove ${titleCase(b.dataset.rm)} from this device?`)) return;
+  delete data.clubs[b.dataset.rm]; LS.set(K.data, data); render(); });
+$('#file').addEventListener('change', e => { const f = e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
+const drop = $('#drop');
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+$('#clearState').addEventListener('click', () => { if (!confirm('Clear every Texted / Cold / Booked mark you made on this device?')) return; state = {}; saveState(); render(); });
+$('#export').addEventListener('click', () => {
+  const label = { hot:'Hot - not texted', texted:'Texted', cold:'Not interested', showed:"Showed, didn't buy", done:'Booked / bought' };
+  const out = [['Club','Prospect','Phone','Added date','Original outcome','CRM stage','Status','Last texted','Times texted']];
+  allRows().sort((a,b) => b.added.localeCompare(a.added)).forEach(p => {
+    const st = stOf(p);
+    out.push([titleCase(p.club), p.name, p.phone, p.added, p.outcome, p.crm, label[bucket(p)], st?.t ? new Date(st.t).toLocaleString() : '', st?.n || '']);
+  });
+  const csv = out.map(r => r.map(v => `"${String(v ?? '').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv' }));
+  a.download = `prospect-status-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+$('#syncOn').addEventListener('click', async () => {
+  prefs.syncUrl = $('#syncUrl').value.trim(); prefs.syncPass = $('#syncPass').value.trim();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(prefs.syncUrl)) { alert('Paste the Web app URL from Apps Script (starts with https://script.google.com/macros/s/…)'); return; }
+  if (!prefs.syncPass) { alert('Type the passcode from the script.'); return; }
+  savePrefs(); prefs.club = ''; await refresh();
+  if (syncState === 'ok') { toast(`Connected — ${sheet.length} prospects from the sheet`); $('#syncPanel').open = false; prefs.tab = 'hot'; savePrefs(); render(); }
+});
+$('#syncRefresh').addEventListener('click', () => refresh());
+$('#syncOff').addEventListener('click', () => {
+  if (!confirm('Disconnect from the Google Sheet on this device?')) return;
+  prefs.syncUrl = ''; prefs.syncPass = ''; savePrefs(); sheet = null; LS.set(K.sheet, null); syncState = ''; prefs.club = ''; render();
+});
+// Pick up teammates' changes when you come back to the page.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(true); });
+
+render();
+refresh(true);
+})();
+</script>
+</body>
+</html>
