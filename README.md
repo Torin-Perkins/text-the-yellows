@@ -16,3 +16,21 @@ the text and opens that person's Google Voice chat — just paste and send.
 
 Spreadsheets are read in your browser and saved only on that device. No prospect data is
 stored in this repo (the site is public), so don't commit tracker files here.
+
+## Google Sheet sync (optional, recommended)
+
+Connect the page to the team's tracker sheet so every tap updates the sheet and everyone
+sees the same list on any phone.
+
+1. Open the tracker Google Sheet → **Extensions → Apps Script**.
+2. Delete what's there, paste in everything from [`apps-script/Code.gs`](apps-script/Code.gs).
+3. Change `PASSCODE` at the top to something only your team knows. Save (💾).
+4. **Deploy → New deployment** → gear icon → **Web app**.
+   Execute as: **Me**. Who has access: **Anyone**. Click **Deploy** and allow access.
+   (Google will warn the app isn't verified — it's your own script: *Advanced → Go to … (unsafe)*.)
+5. Copy the **Web app URL**. On the Prospect Texter page open **🔗 Google Sheet sync**, paste
+   the URL and passcode, tap **Connect**. Do this once on each phone.
+
+The sheet needs a tab named `Prospects` with the tracker headers (Status, Prospect, Phone,
+Added date, …). If you change the script later, use **Deploy → Manage deployments → Edit →
+New version** so the URL stays the same.
