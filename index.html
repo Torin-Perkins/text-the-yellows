@@ -134,8 +134,8 @@ details.panel summary{cursor:pointer;font:800 18px/1.1 var(--font-head);text-tra
         <input id="me" type="text" placeholder="Your first name" autocomplete="given-name"></label>
       <div class="field"><span class="eyebrow">Send from</span>
         <div class="seg" id="via" role="group" aria-label="Send from">
-          <button data-v="phone">My phone</button>
-          <button data-v="gv">Google Voice</button>
+          <button data-v="phone">📱 My phone</button>
+          <button data-v="gv">☎️ Google Voice</button>
         </div></div>
     </div>
     <div class="row">
@@ -209,12 +209,14 @@ const LS = {
 };
 const K = { data:'pt.data.v1', state:'pt.state.v1', prefs:'pt.prefs.v1', sheet:'pt.sheet.v1' };
 
-const DEFAULT_T1 = "Hi {first}, this is {me} at WOW. Our {club} team has been trying to reach you. We need to book your fit start before it expires. I wanted to reach out personally to make sure you don't miss out.\n\nI'm happy to accommodate your schedule if the team's availability didn't work for you. What fitness goals can we help you with and what time of day is best for you to meet?";
+const OLD_T1 = "Hi {first}, this is {me} at WOW. Our {club} team has been trying to reach you. We need to book your fit start before it expires. I wanted to reach out personally to make sure you don't miss out.\n\nI'm happy to accommodate your schedule if the team's availability didn't work for you. What fitness goals can we help you with and what time of day is best for you to meet?";
+const DEFAULT_T1 = "Hi {first}, this is {me} at LA Fitness {club}. Our team has been trying to reach you. We need to book your fit start before it expires. I wanted to reach out personally to make sure you don't miss out.\n\nI'm happy to accommodate your schedule if the team's availability didn't work for you. What fitness goals can we help you with and what time of day is best for you to meet?";
 const DEFAULT_T2 = "And no, our follow-ups are not automated messages - we reach out personally to all our members!  I'm happy to accommodate your schedule if my team's availability didn't work for you. What fitness goals can we help you with and what time of day is best for you to meet?";
 
 let data  = LS.get(K.data, { clubs:{} });          // { clubs: { [club]: { loadedAt, file, rows:[...] } } }
 let state = LS.get(K.state, {});                   // { [key]: { s:'texted'|'cold'|'booked'|'hot', at, n } }
 let prefs = Object.assign({ me:'', via:'phone', tab:'hot', club:'', t1:DEFAULT_T1, t2:DEFAULT_T2, clubNames:{}, syncUrl:'', syncPass:'' }, LS.get(K.prefs, {}));
+if (prefs.t1 === OLD_T1) { prefs.t1 = DEFAULT_T1; LS.set(K.prefs, prefs); } // swap the old WOW text for anyone who never edited it
 const syncOn = () => !!(prefs.syncUrl && prefs.syncPass);
 let sheet = syncOn() ? LS.get(K.sheet, null) : null; // rows from the Google Sheet (cached for offline start)
 let syncState = sheet ? 'cached' : '';
@@ -333,11 +335,11 @@ function bucket(p){
   return baseBucket(p);
 }
 const TABS = [
-  ['hot',    'Hot',    'Haven\'t booked a Fit Start and haven\'t been texted yet. Newest first.'],
-  ['texted', 'Texted', 'You texted them — waiting on a reply.'],
-  ['cold',   'Cold',   'Not interested.'],
-  ['showed', 'Showed', 'Did their Fit Start but didn\'t buy — not the "book your fit start" text.'],
-  ['done',   'Booked/Bought', 'Already bought, rebooked, or has a Fit Start scheduled.']
+  ['hot',    '🔥 Hot',    'Haven\'t booked a Fit Start and haven\'t been texted yet. Newest first.'],
+  ['texted', '💬 Texted', 'You texted them — waiting on a reply.'],
+  ['cold',   '🧊 Cold',   'Not interested.'],
+  ['showed', '👟 Showed', 'Did their Fit Start but didn\'t buy — not the "book your fit start" text.'],
+  ['done',   '✅ Booked/Bought', 'Already bought, rebooked, or has a Fit Start scheduled.']
 ];
 const OUTCOME_TAG = {
   'never booked':['Never booked','hot'], 'no showed - never rebooked':['No-show, never rebooked','warn'],
@@ -492,14 +494,14 @@ function card(p, b){
   const phoneTxt = noPhone ? 'No phone on file' : `(${p.phone.slice(0,3)}) ${p.phone.slice(3,6)}-${p.phone.slice(6)}`;
   const btn = [];
   const canText = b === 'hot' || b === 'showed' || b === 'texted';
-  if (canText) btn.push(noPhone ? '<span class="meta">No cell number on file</span>' : `<button class="hot" data-a="text">${b === 'texted' ? 'Text again' : 'Text'}</button>`);
-  if (b === 'texted') btn.push(`<button class="ghost" data-a="t2">Copy "not automated" reply</button>`);
-  if (b === 'texted' && st?.s !== 'replied') btn.push(`<button class="ghost" data-a="replied">They replied</button>`);
-  if (b === 'cold') btn.push(`<button class="ghost" data-a="hot">Move back to Hot</button>`);
-  if (b !== 'cold') btn.push(`<button class="cold" data-a="cold">Not interested</button>`);
-  if (b !== 'done') btn.push(`<button class="ok" data-a="booked">Booked</button>`);
-  if (b === 'done' && st && !p.fromSheet) btn.push(`<button class="ghost" data-a="reset">Undo</button>`);
-  if (noPhone && p.email) btn.push(`<a class="btn ghost" href="mailto:${esc(p.email)}">Email</a>`);
+  if (canText) btn.push(noPhone ? '<span class="meta">No cell number on file</span>' : `<button class="hot" data-a="text">💬 ${b === 'texted' ? 'Text again' : 'Text ' + esc(p.first)}</button>`);
+  if (b === 'texted') btn.push(`<button class="ghost" data-a="t2">📋 Copy "not automated" reply</button>`);
+  if (b === 'texted' && st?.s !== 'replied') btn.push(`<button class="ghost" data-a="replied">↩︎ They replied</button>`);
+  if (b === 'cold') btn.push(`<button class="ghost" data-a="hot">🔥 Move back to Hot</button>`);
+  if (b !== 'cold') btn.push(`<button class="cold" data-a="cold">🧊 Not interested</button>`);
+  if (b !== 'done') btn.push(`<button class="ok" data-a="booked">✅ Booked</button>`);
+  if (b === 'done' && st && !p.fromSheet) btn.push(`<button class="ghost" data-a="reset">↩︎ Undo</button>`);
+  if (noPhone && p.email) btn.push(`<a class="btn ghost" href="mailto:${esc(p.email)}">✉️ Email</a>`);
   const TIER = { hot:'Hot', texted: st?.s === 'replied' ? 'Replied' : 'Texted', cold:'Cold', showed:'Showed', done:'Booked' };
   const showMsg = canText && !noPhone && b !== 'texted';
   return `<article class="card ${b==='hot'?'hotc':b==='cold'?'coldc':b==='texted'?'textedc':''}" data-k="${esc(p.key)}">
