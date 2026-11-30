@@ -3,99 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prospect Texter</title>
+<title>Prospects · USA PT</title>
 <meta name="robots" content="noindex">
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=Big+Shoulders+Display:wght@800;900&display=swap">
+<link rel="icon" href="usapt-logo.png">
 <style>
+/* USA Personal Training theme, matching Shepherd */
 :root{
-  --bg:#f6f5f2; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --line:#e3e1dc;
-  --hot:#e4572e; --hot-bg:#fdece6; --cold:#2f6fdb; --cold-bg:#e8f0fd;
-  --ok:#1f9d55; --ok-bg:#e5f6ec; --warn:#b7791f; --warn-bg:#fdf3e1;
-  --accent:#ffcc00; --btn:#1d1d1f; --btn-ink:#fff;
+  --navy:#073c74; --navy-deep:#052a52; --red:#d22626; --red-soft:#ff8a93;
+  --bg:#ffffff; --card:#ffffff; --ink:#0f1c2e; --muted:#56677e; --line:#dde4ee; --panel:#f2f5f9;
+  --hot:#d22626; --hot-bg:#fde8e8; --cold:#56677e; --cold-bg:#f2f5f9;
+  --ok:#1f8a43; --ok-bg:#e4f4ea; --warn:#8a5a00; --warn-bg:#fdf0d5;
+  --font-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-label:"Barlow Condensed","Arial Narrow",sans-serif;
+  --font-head:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --band:linear-gradient(115deg,transparent 0 58%,rgba(255,255,255,.05) 58% 66%,transparent 66% 72%,rgba(255,255,255,.04) 72% 78%,transparent 78%),
+         linear-gradient(180deg,var(--navy) 0%,var(--navy-deep) 100%);
 }
 @media (prefers-color-scheme: dark){
-  :root{
-    --bg:#121214; --card:#1c1c1f; --ink:#f2f2f3; --muted:#9a9aa1; --line:#2c2c31;
-    --hot:#ff7a52; --hot-bg:#3a1f17; --cold:#6aa1ff; --cold-bg:#16243b;
-    --ok:#4cd189; --ok-bg:#15301f; --warn:#f0b54a; --warn-bg:#33270f;
-    --btn:#f2f2f3; --btn-ink:#121214;
+  :root:not([data-theme="light"]){
+    --bg:#0b1626; --card:#0b1626; --ink:#e8eef6; --muted:#9db0c8; --line:#22344d; --panel:#13233a;
+    --hot:#ff7b6b; --hot-bg:#3a1c1f; --cold:#9db0c8; --cold-bg:#13233a;
+    --ok:#4cc27a; --ok-bg:#15301f; --warn:#ffd27a; --warn-bg:#4a3812;
   }
 }
+:root[data-theme="dark"]{
+  --bg:#0b1626; --card:#0b1626; --ink:#e8eef6; --muted:#9db0c8; --line:#22344d; --panel:#13233a;
+  --hot:#ff7b6b; --hot-bg:#3a1c1f; --cold:#9db0c8; --cold-bg:#13233a;
+  --ok:#4cc27a; --ok-bg:#15301f; --warn:#ffd27a; --warn-bg:#4a3812;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px 0}
-h1{font-size:20px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
-h1 .dot{width:12px;height:12px;border-radius:50%;background:var(--accent);display:inline-block}
-.wrap{max-width:760px;margin:0 auto}
-main{padding:12px 16px 80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--font-body);-webkit-text-size-adjust:100%}
+
+/* Navy top bar with logo */
+#topnav{display:flex;align-items:stretch;gap:6px;padding:0 16px;background:var(--navy);overflow-x:auto}
+#topnav .brand{align-self:center;flex:none;display:flex;margin-right:14px;padding:3px 5px;background:#fff;border-radius:3px;line-height:0}
+#topnav .brand img{height:34px;width:auto}
+#topnav .tab{color:#fff;font:700 14px/1 var(--font-label);text-transform:uppercase;letter-spacing:.12em;padding:18px 12px 15px;border-bottom:3px solid var(--red);white-space:nowrap}
+
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.head{background:var(--band);color:#fff;border-radius:4px;padding:22px 24px;margin-bottom:16px}
+h1{font:900 46px/1 var(--font-head);text-transform:uppercase;letter-spacing:.005em;margin:0}
+.head .sub{color:rgba(255,255,255,.78);margin:6px 0 0}
+.eyebrow{font:700 12px/1 var(--font-label);text-transform:uppercase;letter-spacing:.14em;color:var(--muted)}
+.head .eyebrow{color:var(--red-soft)}
+.controls{display:grid;gap:10px;margin-bottom:12px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-input[type=text],input[type=search],select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 180px}
+input[type=text],input[type=search],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:8px 10px;min-width:0}
 textarea{width:100%;min-height:110px;resize:vertical}
-label.small{font-size:12px;color:var(--muted);display:block;margin:10px 0 4px}
-button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 13px;cursor:pointer;background:var(--btn);color:var(--btn-ink);text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button.hot{background:var(--hot);color:#fff}
-button.cold{background:var(--cold-bg);color:var(--cold)}
-button.ok{background:var(--ok-bg);color:var(--ok)}
-button:disabled{opacity:.4;cursor:not-allowed}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
-.seg button{border-radius:0;background:transparent;color:var(--muted);padding:8px 12px}
-.seg button.on{background:var(--btn);color:var(--btn-ink)}
-.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
-.tabs button{background:transparent;color:var(--muted);border-radius:10px 10px 0 0;padding:9px 12px;border-bottom:3px solid transparent}
-.tabs button.on{color:var(--ink);border-bottom-color:var(--ink)}
-.tabs .n{font-weight:500;font-size:12px;background:var(--line);color:var(--ink);border-radius:20px;padding:1px 7px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}
-.card.hotc{border-left:4px solid var(--hot)}
-.card.coldc{border-left:4px solid var(--cold);opacity:.85}
-.card.textedc{border-left:4px solid var(--ok)}
+label.small{font:700 12px/1 var(--font-label);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);display:block;margin:12px 0 5px}
+
+/* Buttons: square-ish, condensed uppercase */
+button,.btn{font:700 13px/1 var(--font-label);text-transform:uppercase;letter-spacing:.08em;border:0;border-radius:3px;padding:10px 14px;cursor:pointer;background:var(--red);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button.ghost,button.cold,button.ok,.btn.ghost{background:transparent;color:var(--navy);border:1.5px solid var(--navy);padding:8.5px 12px}
+button.ghost:hover,button.cold:hover,button.ok:hover{background:var(--navy);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) :is(button.ghost,button.cold,button.ok,.btn.ghost){color:#e8eef6;border-color:#9db0c8}}
+:root[data-theme="dark"] :is(button.ghost,button.cold,button.ok,.btn.ghost){color:#e8eef6;border-color:#9db0c8}
+button.hot{background:var(--red);color:#fff;font-size:15px;letter-spacing:.1em;padding:11px 22px}
+button.hot:hover{background:#b51f1f}
+button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Segmented control: navy when on */
+.seg{display:flex;border:1px solid var(--line);border-radius:3px;overflow:hidden;flex:none}
+.seg button{flex:1;justify-content:center;background:transparent;color:var(--ink);border-radius:0;padding:10px 6px;border:0}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--navy);color:#fff}
+
+/* Filter chips (Shepherd's .ta-cat) */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tabs button{font:500 13px/1.2 var(--font-body);text-transform:none;letter-spacing:0;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:5px 11px}
+.tabs button:hover,.tabs button.on{border-color:var(--red)}
+.tabs button.on{background:var(--hot-bg)}
+.tabs .n{font-weight:700;margin-left:2px}
+
+/* Cards (Shepherd's .sh-card) */
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:4px;padding:12px;margin:10px 0}
+.card.hotc{border-left-color:var(--red)}
+.card.coldc{opacity:.8}
+.card.textedc{border-left-color:#f0aa1e}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .name{font-weight:700;font-size:16px}
-.meta{color:var(--muted);font-size:13px;margin-top:2px}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.tag{font-size:12px;border-radius:20px;padding:2px 9px;background:var(--line)}
+.tier{display:inline-block;font:700 11px/1 var(--font-label);text-transform:uppercase;letter-spacing:.1em;padding:3px 7px;border-radius:9px;vertical-align:middle;margin-left:4px}
+.tier.hot{background:var(--red);color:#fff}.tier.texted{background:#f0aa1e;color:#3a2600}
+.tier.cold,.tier.showed{background:var(--panel);color:var(--muted);border:1px solid var(--line)}.tier.done{background:var(--ok);color:#fff}
+.meta{color:var(--muted);font-size:12.5px;margin-top:2px}
+.tags{display:flex;gap:4px 6px;flex-wrap:wrap;margin:6px 0}
+.tag{font-size:12px;border-radius:9px;padding:2px 8px;background:var(--panel)}
 .tag.hot{background:var(--hot-bg);color:var(--hot)}
 .tag.cold{background:var(--cold-bg);color:var(--cold)}
 .tag.ok{background:var(--ok-bg);color:var(--ok)}
 .tag.warn{background:var(--warn-bg);color:var(--warn)}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.daysep{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:18px 2px 0}
+.msg{width:100%;min-height:0;font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px;resize:vertical;margin:4px 0 8px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.daysep{font:700 12px/1 var(--font-label);text-transform:uppercase;letter-spacing:.14em;color:var(--muted);margin:20px 2px 0;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
-.drop{border:2px dashed var(--line);border-radius:14px;padding:26px 16px;text-align:center;background:var(--card)}
-.drop.over{border-color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btn-ink);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:20;max-width:calc(100% - 32px)}
-.toast button{background:transparent;color:var(--accent);padding:0}
-details.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:10px 0}
-details.panel summary{cursor:pointer;font-weight:600}
+
+/* Setup panels */
+.drop{border:2px dashed var(--line);border-radius:4px;padding:26px 16px;text-align:center;background:var(--panel)}
+.drop.over{border-color:var(--navy)}
+details.panel{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:4px;padding:12px 14px;margin:12px 0}
+details.panel summary{cursor:pointer;font:800 18px/1.1 var(--font-head);text-transform:uppercase;letter-spacing:.01em}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy-deep);color:#fff;padding:11px 14px;border-radius:4px;border-left:4px solid var(--red);display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:20;max-width:calc(100% - 32px)}
+.toast button{background:transparent;color:var(--red-soft);padding:0}
 .hint{font-size:12px;color:var(--muted)}
 .clubs .tag{display:inline-flex;gap:6px;align-items:center}
-.clubs .tag button{background:transparent;color:var(--muted);padding:0;font-weight:400}
+.clubs .tag button{background:transparent;color:var(--muted);padding:0;border:0}
 .hidden{display:none!important}
+@media (max-width:520px){h1{font-size:38px}.head{padding:18px 16px}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1><span class="dot"></span>Prospect Texter</h1>
+<nav id="topnav">
+  <a class="brand" href="./" title="USA Personal Training"><img src="usapt-logo.png" alt="USA Personal Training" width="232" height="139"></a>
+  <span class="tab">Prospects</span>
+</nav>
+
+<div class="wrap">
+  <header class="head">
+    <h1>Prospects</h1>
+    <p class="sub">Text the prospects who haven't booked yet, newest first, with the message ready to send.</p>
+  </header>
+
+  <div class="controls">
     <div class="row">
-      <input id="me" type="text" placeholder="Your first name" style="flex:1 1 130px" autocomplete="given-name">
-      <div class="seg" id="via" role="group" aria-label="Send from">
-        <button data-v="phone">📱 My phone</button>
-        <button data-v="gv">☎️ Google Voice</button>
-      </div>
+      <label class="field"><span class="eyebrow">Your name</span>
+        <input id="me" type="text" placeholder="Your first name" autocomplete="given-name"></label>
+      <div class="field"><span class="eyebrow">Send from</span>
+        <div class="seg" id="via" role="group" aria-label="Send from">
+          <button data-v="phone">My phone</button>
+          <button data-v="gv">Google Voice</button>
+        </div></div>
     </div>
-    <div class="row" style="margin-top:8px">
-      <input id="q" type="search" placeholder="Search name or phone" style="flex:1 1 160px">
+    <div class="row">
+      <input id="q" type="search" placeholder="Search a name or phone" style="flex:1 1 200px">
       <select id="club" class="hidden" aria-label="Club"></select>
     </div>
     <nav class="tabs" id="tabs"></nav>
   </div>
-</header>
-
-<main class="wrap">
+<main>
   <div id="list"></div>
 
   <details class="panel" id="uploadPanel">
-    <summary>📄 Load a prospect spreadsheet</summary>
+    <summary>Load a prospect spreadsheet</summary>
     <div class="drop" id="drop" style="margin-top:10px">
       <p style="margin:0 0 10px">Drop the tracker <b>.xlsx</b> here, or</p>
       <label class="btn" for="file">Choose file</label>
@@ -107,7 +160,7 @@ details.panel summary{cursor:pointer;font-weight:600}
   </details>
 
   <details class="panel" id="syncPanel">
-    <summary>🔗 Google Sheet sync <span id="syncBadge" class="tag" style="margin-left:6px">Off</span></summary>
+    <summary>Google Sheet sync <span id="syncBadge" class="tag" style="margin-left:6px">Off</span></summary>
     <p class="hint">When this is on, the list comes from the team's Google Sheet, and every Text / Not interested / Booked tap updates that person's row — on any phone.</p>
     <label class="small">Web app URL (from Apps Script → Deploy)</label>
     <input id="syncUrl" type="text" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%" autocomplete="off" spellcheck="false">
@@ -115,14 +168,14 @@ details.panel summary{cursor:pointer;font-weight:600}
     <input id="syncPass" type="text" placeholder="The PASSCODE in the script" style="width:100%" autocomplete="off" spellcheck="false">
     <div class="row" style="margin-top:10px">
       <button id="syncOn">Connect</button>
-      <button class="ghost" id="syncRefresh">↻ Refresh</button>
+      <button class="ghost" id="syncRefresh">Refresh</button>
       <button class="ghost" id="syncOff">Disconnect</button>
     </div>
     <p class="hint" id="syncMsg"></p>
   </details>
 
   <details class="panel">
-    <summary>✏️ Text templates</summary>
+    <summary>Text templates</summary>
     <label class="small">Text #1 — first outreach</label>
     <textarea id="t1"></textarea>
     <label class="small">Text #2 — if they ask "is this automated?"</label>
@@ -136,7 +189,7 @@ details.panel summary{cursor:pointer;font-weight:600}
   </details>
 
   <details class="panel">
-    <summary>⬇️ Export / reset</summary>
+    <summary>Export / reset</summary>
     <p class="hint">Download a CSV with everyone's status and when you texted them — handy to send back to your manager.</p>
     <div class="row">
       <button id="export">Download CSV</button>
@@ -144,6 +197,7 @@ details.panel summary{cursor:pointer;font-weight:600}
     </div>
   </details>
 </main>
+</div>
 
 <div class="toast hidden" id="toast"><span id="toastMsg"></span><button id="toastUndo">Undo</button></div>
 
@@ -279,11 +333,11 @@ function bucket(p){
   return baseBucket(p);
 }
 const TABS = [
-  ['hot',    '🔥 Hot',    'Haven\'t booked a Fit Start and haven\'t been texted yet. Newest first.'],
-  ['texted', '💬 Texted', 'You texted them — waiting on a reply.'],
-  ['cold',   '🧊 Cold',   'Not interested.'],
-  ['showed', '👟 Showed', 'Did their Fit Start but didn\'t buy — not the "book your fit start" text.'],
-  ['done',   '✅ Booked/Bought', 'Already bought, rebooked, or has a Fit Start scheduled.']
+  ['hot',    'Hot',    'Haven\'t booked a Fit Start and haven\'t been texted yet. Newest first.'],
+  ['texted', 'Texted', 'You texted them — waiting on a reply.'],
+  ['cold',   'Cold',   'Not interested.'],
+  ['showed', 'Showed', 'Did their Fit Start but didn\'t buy — not the "book your fit start" text.'],
+  ['done',   'Booked/Bought', 'Already bought, rebooked, or has a Fit Start scheduled.']
 ];
 const OUTCOME_TAG = {
   'never booked':['Never booked','hot'], 'no showed - never rebooked':['No-show, never rebooked','warn'],
@@ -314,9 +368,9 @@ function needName(){
   if (prefs.me.trim()) return false;
   $('#me').focus(); toast('Type your name first so the text is from you'); return true;
 }
-async function sendText(p){
+async function sendText(p, edited){
   if (needName()) return;
-  const msg = fill(prefs.t1, p);
+  const msg = (edited && edited.trim()) || fill(prefs.t1, p);
   const prev = state[p.key] ? { ...state[p.key] } : null;
   if (prefs.via === 'gv') {
     await copy(msg);
@@ -431,27 +485,31 @@ function card(p, b){
   if (ot) tags.push(`<span class="tag ${ot[1]}">${esc(ot[0])}</span>`);
   if (p.crm && lc(p.crm) !== 'not interested') tags.push(`<span class="tag">CRM: ${esc(p.crm)}</span>`);
   if (b === 'cold') tags.push('<span class="tag cold">Not interested</span>');
-  if (st?.s === 'replied') tags.push('<span class="tag ok">💬 Replied</span>');
+  if (st?.s === 'replied') tags.push('<span class="tag ok">Replied</span>');
   if (st?.t && (st.s === 'texted' || st.s === 'replied')) tags.push(`<span class="tag ok">Texted ${ago(st.t)}${st.n > 1 ? ' · ' + st.n + 'x' : ''}${st.by ? ' by ' + esc(st.by) : ''}</span>`);
   if (p.rep && lc(p.rep) !== 'unassigned') tags.push(`<span class="tag">Rep: ${esc(titleCase(p.rep))}</span>`);
   const noPhone = !p.phone;
   const phoneTxt = noPhone ? 'No phone on file' : `(${p.phone.slice(0,3)}) ${p.phone.slice(3,6)}-${p.phone.slice(6)}`;
   const btn = [];
-  if (b === 'hot' || b === 'showed') btn.push(`<button class="hot" data-a="text" ${noPhone?'disabled':''}>💬 Text ${esc(p.first)}</button>`);
-  if (b === 'texted') btn.push(`<button class="ghost" data-a="text" ${noPhone?'disabled':''}>💬 Text again</button>`, `<button class="ghost" data-a="t2">📋 Copy "not automated" reply</button>`);
-  if (b === 'texted' && st?.s !== 'replied') btn.push(`<button class="ghost" data-a="replied">↩︎ They replied</button>`);
-  if (b === 'cold') btn.push(`<button class="ghost" data-a="hot">🔥 Move back to Hot</button>`);
-  if (b !== 'cold') btn.push(`<button class="cold" data-a="cold">🧊 Not interested</button>`);
-  if (b !== 'done') btn.push(`<button class="ok" data-a="booked">✅ Booked</button>`);
-  if (b === 'done' && st && !p.fromSheet) btn.push(`<button class="ghost" data-a="reset">↩︎ Undo</button>`);
-  if (noPhone && p.email) btn.push(`<a class="btn ghost" style="background:transparent;color:var(--ink);border:1px solid var(--line)" href="mailto:${esc(p.email)}">✉️ Email</a>`);
-  return `<div class="card ${b==='hot'?'hotc':b==='cold'?'coldc':b==='texted'?'textedc':''}" data-k="${esc(p.key)}">
-    <div class="name">${esc(p.name)}</div>
-    <div class="meta">${esc(phoneTxt)}${p.history ? ' · Fit Start: ' + esc(p.history) : ''}</div>
+  const canText = b === 'hot' || b === 'showed' || b === 'texted';
+  if (canText) btn.push(noPhone ? '<span class="meta">No cell number on file</span>' : `<button class="hot" data-a="text">${b === 'texted' ? 'Text again' : 'Text'}</button>`);
+  if (b === 'texted') btn.push(`<button class="ghost" data-a="t2">Copy "not automated" reply</button>`);
+  if (b === 'texted' && st?.s !== 'replied') btn.push(`<button class="ghost" data-a="replied">They replied</button>`);
+  if (b === 'cold') btn.push(`<button class="ghost" data-a="hot">Move back to Hot</button>`);
+  if (b !== 'cold') btn.push(`<button class="cold" data-a="cold">Not interested</button>`);
+  if (b !== 'done') btn.push(`<button class="ok" data-a="booked">Booked</button>`);
+  if (b === 'done' && st && !p.fromSheet) btn.push(`<button class="ghost" data-a="reset">Undo</button>`);
+  if (noPhone && p.email) btn.push(`<a class="btn ghost" href="mailto:${esc(p.email)}">Email</a>`);
+  const TIER = { hot:'Hot', texted: st?.s === 'replied' ? 'Replied' : 'Texted', cold:'Cold', showed:'Showed', done:'Booked' };
+  const showMsg = canText && !noPhone && b !== 'texted';
+  return `<article class="card ${b==='hot'?'hotc':b==='cold'?'coldc':b==='texted'?'textedc':''}" data-k="${esc(p.key)}">
+    <div class="top"><div><b class="name">${esc(p.name)}</b> <span class="tier ${b}">${TIER[b]}</span>
+      <div class="meta">${esc(phoneTxt)}${p.history ? ' · Fit Start: ' + esc(p.history) : ''}</div></div></div>
     <div class="tags">${tags.join('')}</div>
-    ${p.notes ? `<div class="meta">📝 ${esc(p.notes)}</div>` : ''}
+    ${p.notes ? `<div class="meta">Notes: ${esc(p.notes)}</div>` : ''}
+    ${showMsg ? `<textarea class="msg" rows="5" aria-label="Text message to ${esc(p.name)}">${esc(fill(prefs.t1, p))}</textarea>` : ''}
     <div class="actions">${btn.join('')}</div>
-  </div>`;
+  </article>`;
 }
 function render(){
   // header prefs
@@ -475,13 +533,13 @@ function render(){
 
   if (!clubs.length && syncOn()) {
     $('#tabs').innerHTML = '';
-    $('#list').innerHTML = `<div class="empty"><div style="font-size:40px">🔗</div><p>${syncState === 'loading' ? 'Loading from the Google Sheet…' : 'Nothing loaded from the Google Sheet yet.'}</p></div>`;
+    $('#list').innerHTML = `<div class="empty"><p>${syncState === 'loading' ? 'Loading from the Google Sheet…' : 'Nothing loaded from the Google Sheet yet.'}</p></div>`;
     return;
   }
   if (!clubs.length) {
     $('#tabs').innerHTML = '';
     $('#uploadPanel').open = true;
-    $('#list').innerHTML = `<div class="empty"><div style="font-size:40px">📄</div><p><b>Load your club's Prospect Tracker to get started.</b></p><p>Open “Load a prospect spreadsheet” below.</p></div>`;
+    $('#list').innerHTML = `<div class="empty"><p><b>Load your club's Prospect Tracker to get started.</b></p><p>Open “Load a prospect spreadsheet” below.</p></div>`;
     return;
   }
 
@@ -499,7 +557,7 @@ function render(){
   if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || (qd.length >= 3 && p.phone.includes(qd)));
   const desc = TABS.find(t => t[0] === prefs.tab)[2];
   let html = `<p class="hint" style="margin:4px 2px 0">${esc(desc)}</p>`;
-  if (!list.length) html += `<div class="empty">${q ? 'No matches.' : prefs.tab === 'hot' ? '🎉 Everyone hot has been texted.' : 'Nobody here yet.'}</div>`;
+  if (!list.length) html += `<div class="empty">${q ? 'No matches.' : prefs.tab === 'hot' ? 'Everyone hot has been texted.' : 'Nobody here yet.'}</div>`;
   let last = null;
   for (const p of list) {
     if (prefs.tab !== 'texted' && p.added !== last) { html += `<div class="daysep">Added ${esc(fmtDate(p.added))}</div>`; last = p.added; }
@@ -511,6 +569,7 @@ function render(){
 
 /* ---------- events ---------- */
 $('#me').addEventListener('input', e => { prefs.me = e.target.value; savePrefs(); });
+$('#me').addEventListener('change', render);
 $('#via').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prefs.via = b.dataset.v; savePrefs(); render();
   if (prefs.via === 'gv') toast('Google Voice: tapping Text copies the message and opens your GV chat — just paste & send'); });
 $('#q').addEventListener('input', render);
@@ -520,7 +579,7 @@ $('#list').addEventListener('click', async e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
   const p = window.__rows[b.closest('.card').dataset.k]; if (!p) return;
   const a = b.dataset.a;
-  if (a === 'text') sendText(p);
+  if (a === 'text') sendText(p, b.closest('.card').querySelector('.msg')?.value);
   else if (a === 't2') { if (needName()) return; await copy(fill(prefs.t2, p)); toast('Reply copied — paste it in your chat'); }
   else if (a === 'cold') mark(p, 'cold', undefined, `${p.first} → Cold`);
   else if (a === 'hot') mark(p, 'hot', undefined, `${p.first} → Hot`);
