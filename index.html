@@ -185,7 +185,8 @@ details.panel summary{cursor:pointer;font:800 18px/1.1 var(--font-head);text-tra
       <li><a href="gv-helper.user.js" target="_blank" rel="noopener"><b>Install the Prospect Texter helper</b></a> → click <b>Install</b>.</li>
       <li>Reload this page. The badge above should say <b>Installed</b>.</li>
     </ol>
-    <p class="hint"><b>On an Android phone</b>, use <b>📱 My phone</b> instead and pick the Google Voice app when it asks which app to text with. <b>iPhone</b> always texts through Messages.</p>
+    <p class="hint"><b>On an Android phone</b>, use <b>📱 My phone</b> instead and pick the Google Voice app when it asks which app to text with.</p>
+    <p class="hint"><b>On an iPhone</b>, keep <b>☎️ Google Voice</b> selected: tapping Text copies the message and jumps straight into the Voice app. Open (or start) the chat with the number shown, then paste. Google doesn't let any link fill in the number or message in the iPhone app.</p>
   </details>
 
   <details class="panel">
@@ -388,12 +389,22 @@ function needName(){
   if (prefs.me.trim()) return false;
   $('#me').focus(); toast('Type your name first so the text is from you'); return true;
 }
+const go = url => (window.__ptGo || (u => { location.href = u; }))(url); // __ptGo: test hook
 const gvHelper = () => document.documentElement.hasAttribute('data-gv-helper');
 async function sendText(p, edited){
   if (needName()) return;
   const msg = (edited && edited.trim()) || fill(prefs.t1, p);
   const prev = state[p.key] ? { ...state[p.key] } : null;
-  if (prefs.via === 'gv') {
+  if (prefs.via === 'gv' && isIOS) {
+    // iPhone: Google Voice has no link that fills in a text, so copy the message and jump into the Voice app.
+    await copy(msg);
+    const pretty = `(${p.phone.slice(0,3)}) ${p.phone.slice(3,6)}-${p.phone.slice(6)}`;
+    mark(p, 'texted', prev, `Message copied. In Voice, open ${p.first} — ${pretty} — and paste`);
+    const left = () => document.visibilityState === 'hidden';
+    go('googlevoice://');
+    // Voice app not installed? Fall back to the Voice website.
+    setTimeout(() => { if (!left()) go('https://voice.google.com/u/0/messages?itemId=t.%2B1' + p.phone); }, 1600);
+  } else if (prefs.via === 'gv') {
     await copy(msg); // fallback if the helper isn't installed
     const job = { to: '+1' + p.phone, msg };
     document.documentElement.setAttribute('data-gv-send', JSON.stringify(job));
@@ -477,7 +488,7 @@ function toast(msg, undo){
   $('#toastUndo').classList.toggle('hidden', !undo);
   $('#toastUndo').onclick = () => { undo(); $('#toast').classList.add('hidden'); };
   $('#toast').classList.remove('hidden');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.add('hidden'), 5000);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.add('hidden'), msg.length > 60 ? 12000 : 5000);
 }
 function clubList(){
   if (syncOn()) return [...new Set((sheet || []).map(r => r.club || 'My club'))];
