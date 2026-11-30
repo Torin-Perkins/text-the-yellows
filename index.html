@@ -174,6 +174,18 @@ details.panel summary{cursor:pointer;font:800 18px/1.1 var(--font-head);text-tra
     <p class="hint" id="syncMsg"></p>
   </details>
 
+  <details class="panel" id="gvPanel">
+    <summary>☎️ Google Voice helper <span id="gvBadge" class="tag" style="margin-left:6px">Not installed</span></summary>
+    <p class="hint">On a computer, this makes the <b>☎️ Google Voice</b> option open Voice with the number <i>and</i> message already filled in — you just press Send. Without it, the text is copied and you paste it.</p>
+    <ol class="hint" style="padding-left:18px">
+      <li>In Chrome, install <a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener">Tampermonkey</a>.</li>
+      <li>Open <b>chrome://extensions</b> → Tampermonkey → <b>Details</b> → turn on <b>Allow User Scripts</b> (and Developer mode if Chrome asks).</li>
+      <li><a href="gv-helper.user.js" target="_blank" rel="noopener"><b>Install the Prospect Texter helper</b></a> → click <b>Install</b>.</li>
+      <li>Reload this page. The badge above should say <b>Installed</b>.</li>
+    </ol>
+    <p class="hint"><b>On an Android phone</b>, use <b>📱 My phone</b> instead and pick the Google Voice app when it asks which app to text with. <b>iPhone</b> always texts through Messages.</p>
+  </details>
+
   <details class="panel">
     <summary>Text templates</summary>
     <label class="small">Text #1 — first outreach</label>
@@ -370,14 +382,20 @@ function needName(){
   if (prefs.me.trim()) return false;
   $('#me').focus(); toast('Type your name first so the text is from you'); return true;
 }
+const gvHelper = () => document.documentElement.hasAttribute('data-gv-helper');
 async function sendText(p, edited){
   if (needName()) return;
   const msg = (edited && edited.trim()) || fill(prefs.t1, p);
   const prev = state[p.key] ? { ...state[p.key] } : null;
   if (prefs.via === 'gv') {
-    await copy(msg);
-    window.open('https://voice.google.com/u/0/messages?itemId=t.%2B1' + p.phone, '_blank');
-    mark(p, 'texted', prev, `Text copied — paste it in Google Voice to ${p.first}`);
+    await copy(msg); // fallback if the helper isn't installed
+    const job = { to: '+1' + p.phone, msg };
+    document.documentElement.setAttribute('data-gv-send', JSON.stringify(job));
+    document.dispatchEvent(new Event('pt-gv-send')); // the Tampermonkey helper hands this to Voice
+    window.open('https://voice.google.com/u/0/messages?itemId=t.%2B1' + p.phone + '#pt=' + encodeURIComponent(JSON.stringify(job)), '_blank');
+    mark(p, 'texted', prev, gvHelper()
+      ? `Opening Google Voice with ${p.first}'s text filled in — press Send`
+      : `Text copied — paste it in Google Voice to ${p.first}`);
   } else {
     const url = 'sms:+1' + p.phone + (isIOS ? '&' : '?') + 'body=' + encodeURIComponent(msg);
     mark(p, 'texted', prev, `Texted ${p.first} → moved to Texted`);
@@ -514,6 +532,8 @@ function card(p, b){
   </article>`;
 }
 function render(){
+  const gb = $('#gvBadge');
+  if (gb) { gb.textContent = gvHelper() ? 'Installed' : 'Not installed'; gb.className = 'tag ' + (gvHelper() ? 'ok' : (prefs.via === 'gv' ? 'warn' : '')); }
   // header prefs
   $('#me').value = prefs.me;
   document.querySelectorAll('#via button').forEach(b => b.classList.toggle('on', b.dataset.v === prefs.via));
@@ -573,7 +593,9 @@ function render(){
 $('#me').addEventListener('input', e => { prefs.me = e.target.value; savePrefs(); });
 $('#me').addEventListener('change', render);
 $('#via').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prefs.via = b.dataset.v; savePrefs(); render();
-  if (prefs.via === 'gv') toast('Google Voice: tapping Text copies the message and opens your GV chat — just paste & send'); });
+  if (prefs.via === 'gv') toast(gvHelper() ? 'Google Voice: tapping Text opens Voice with the number and message filled in'
+    : 'Google Voice: install the helper (see "Google Voice helper" below) to fill the text in automatically');
+  render(); });
 $('#q').addEventListener('input', render);
 $('#club').addEventListener('change', e => { prefs.club = e.target.value; savePrefs(); render(); });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; prefs.tab = b.dataset.t; savePrefs(); render(); window.scrollTo(0,0); });
@@ -633,6 +655,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 render();
 refresh(true);
+// The Google Voice helper flags the page as it finishes loading; update the badge then.
+window.addEventListener('load', () => { if (gvHelper()) render(); });
 })();
 </script>
 </body>
